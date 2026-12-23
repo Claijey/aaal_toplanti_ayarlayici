@@ -1,0 +1,24 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+android_shell/assets/www/
+public/pdfjs/
+
+# APK & signing artifacts
+*.apk
+*.idsig
+*.keystore
+*.jks
+
+# Local real school data (privacy)
+sample_pdfs/
+template_samples/
+
+# Legacy unused Flutter files
+.dart_tool/
+.flutter-plugins-dependencies
+.github/
+
+# Misc
+*.log
+.DS_Store

@@ -1,0 +1,130 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light dark;
+  --bg: #F2F2F7;
+  --card: #FFFFFF;
+  --fill: #E5E5EA;
+  --label: #000000;
+  --label2: #6E6E73;
+  --sep: #C6C6C8;
+  --accent: #007AFF;
+  --green: #34C759;
+  --orange: #FF9500;
+  --red: #FF3B30;
+  --bar-bg: rgba(242, 242, 247, 0.86);
+  --sheet-backdrop: rgba(0, 0, 0, 0.36);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --card: #1C1C1E;
+    --fill: #2C2C2E;
+    --label: #FFFFFF;
+    --label2: #8E8E93;
+    --sep: #38383A;
+    --accent: #0A84FF;
+    --bar-bg: rgba(28, 28, 30, 0.86);
+    --sheet-backdrop: rgba(0, 0, 0, 0.62);
+  }
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--label);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.hairline-b {
+  border-bottom: 0.5px solid var(--sep);
+}
+
+.hairline-t {
+  border-top: 0.5px solid var(--sep);
+}
+
+.hairline-all {
+  border: 0.5px solid var(--sep);
+}
+
+.inset-card {
+  background: var(--card);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.tab-bar-blur {
+  background: var(--bar-bg);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-top: 0.5px solid var(--sep);
+}
+
+.nav-bar-blur {
+  background: var(--bar-bg);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 0.5px solid var(--sep);
+}
+
+/* iOS Inset Grouped row separator that leaves leading margin */
+.group-divider > * + * {
+  position: relative;
+}
+.group-divider > * + *::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 0;
+  height: 0.5px;
+  background: var(--sep);
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.sheet-enter {
+  animation: sheet-up 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.backdrop-enter {
+  animation: fade-in 0.18s ease-out;
+}
