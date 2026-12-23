@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 interface SheetProps {
@@ -28,9 +29,9 @@ export function Sheet({ open, onClose, title, subtitle, headerRight, footer, chi
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -41,32 +42,45 @@ export function Sheet({ open, onClose, title, subtitle, headerRight, footer, chi
         onClick={onClose}
       />
       <div
-        className="sheet-enter relative z-10 flex max-h-[90vh] w-full max-w-xl flex-col rounded-t-[20px] bg-bg sm:rounded-[20px]"
-        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+        className="sheet-enter relative z-10 flex max-h-[92vh] w-full max-w-2xl flex-col rounded-t-[24px] bg-bg md:rounded-[22px]"
+        style={{
+          border: '1px solid var(--sep)',
+          paddingBottom: 'max(0px, env(safe-area-inset-bottom))',
+        }}
       >
-        <div className="flex justify-center pt-2 pb-1 sm:hidden">
-          <div className="h-1 w-9 rounded-full bg-sep" />
+        {/* iOS grabber çizgisi */}
+        <div className="flex justify-center pb-1 pt-2.5 md:hidden">
+          <div className="h-[4px] w-9 rounded-full" style={{ background: 'var(--sep-strong)' }} />
         </div>
-        <div className="hairline-b flex items-start justify-between gap-3 px-4 py-3">
+        <div className="hairline-b flex items-center justify-between gap-3 px-4 py-3">
           <div className="min-w-0 flex-1">
-            <h2 className="truncate text-[17px] font-semibold tracking-tight text-label">{title}</h2>
-            {subtitle && <p className="tnum mt-0.5 text-[13px] text-label2">{subtitle}</p>}
+            <h2 className="truncate text-[17px] font-semibold tracking-[-0.02em] text-label">
+              {title}
+            </h2>
+            {subtitle && <p className="tnum mt-0.5 truncate text-[12px] text-label2">{subtitle}</p>}
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex shrink-0 items-center gap-2">
             {headerRight}
             <button
               type="button"
               onClick={onClose}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-fill text-label2 active:opacity-70"
+              className="press-scale flex h-11 w-11 -mr-1.5 items-center justify-center rounded-full text-label2 hover:bg-hover"
               aria-label="Kapat"
             >
-              <X size={17} strokeWidth={1.75} />
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-fill">
+                <X size={16} strokeWidth={1.75} />
+              </span>
             </button>
           </div>
         </div>
-        <div className="flex-1 overflow-y-auto px-4 py-3">{children}</div>
-        {footer && <div className="hairline-t bg-card px-4 py-3">{footer}</div>}
+        <div className="flex-1 overflow-y-auto px-4 py-4">{children}</div>
+        {footer && (
+          <div className="hairline-t bg-card px-4 py-3" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
+            {footer}
+          </div>
+        )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

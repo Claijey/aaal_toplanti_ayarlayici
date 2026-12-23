@@ -45,7 +45,9 @@ import type {
   ClubProfile,
   OptimizeResult,
 } from '../lib/types';
+import { IosSwitch } from './IosSwitch';
 import { PetitionPreviewModal } from './PetitionPreviewModal';
+import { PetitionPreviewView } from './PetitionPreviewView';
 import { TemplateTagsModal } from './TemplateTagsModal';
 
 interface ActivityTabProps {
@@ -106,7 +108,6 @@ export function ActivityTab({
     }
   }, [className, knownClassNames]);
 
-  // Seçili toplantı planı (Sonuçlar'dan seçilen veya en iyi 1. öneri)
   const selectedCandidate: Candidate | null = useMemo(() => {
     if (!result.candidates.length) return null;
     if (activeProfile.selectedPlanKey) {
@@ -275,9 +276,10 @@ export function ActivityTab({
       if (res.ok) {
         setDocxStatus({
           kind: 'ok',
-          text: share && res.shared
-            ? `Kaydedildi ve paylaşıldı: ${res.location}`
-            : `Kaydedildi: ${res.location}`,
+          text:
+            share && res.shared
+              ? `Kaydedildi ve paylaşıldı: ${res.location}`
+              : `Kaydedildi: ${res.location}`,
         });
       } else {
         setDocxStatus({ kind: 'err', text: res.error || 'Belge kaydedilemedi.' });
@@ -293,196 +295,218 @@ export function ActivityTab({
   };
 
   return (
-    <div className="space-y-5 pb-6">
-      {/* Kulüp Profili ve Seçili Plan */}
-      <section>
-        <h2 className="mb-1.5 px-4 text-[12px] font-medium uppercase tracking-wide text-label2">
-          Aktif Kulüp ve Toplantı Planı
-        </h2>
-        <div className="inset-card group-divider">
-          {profiles.length > 1 && (
-            <div className="flex gap-2 overflow-x-auto px-4 py-3">
-              {profiles.map((p) => {
-                const active = p.id === activeProfile.id;
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => onSelectProfile(p.id)}
-                    className={`shrink-0 rounded-full px-3.5 py-1.5 text-[14px] font-medium transition-colors ${
-                      active ? 'bg-accent text-white' : 'bg-fill text-label'
-                    }`}
-                  >
-                    {p.name}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          <div className="px-4 py-3">
-            {classes.length === 0 ? (
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-[13px] text-label2">Önce ders programı PDF dosyalarını yükleyin.</p>
-                <button
-                  type="button"
-                  onClick={onGoPrograms}
-                  className="shrink-0 rounded-lg bg-accent px-3 py-1.5 text-[12px] font-semibold text-white"
-                >
-                  Programlar
-                </button>
-              </div>
-            ) : result.candidates.length === 0 ? (
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-[13px] text-label2">
-                  Rapor oluşturmak için en az bir katılımcı şube seçip plan hesaplayın.
-                </p>
-                <button
-                  type="button"
-                  onClick={onGoResults}
-                  className="shrink-0 rounded-lg bg-accent px-3 py-1.5 text-[12px] font-semibold text-white"
-                >
-                  Sonuçlar
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                <label className="block text-[12px] font-medium text-label2">
-                  Raporlanacak Toplantı Saati
-                </label>
-                <select
-                  value={selectedCandidate?.key ?? ''}
-                  onChange={(e) => onUpdateProfile({ selectedPlanKey: e.target.value })}
-                  className="tnum w-full rounded-xl bg-fill px-3 py-2.5 text-[14px] font-medium text-label focus:outline-none"
-                >
-                  {result.candidates.slice(0, 30).map((c, idx) => (
-                    <option key={c.key} value={c.key}>
-                      #{idx + 1} · {c.dayName} · {timeRange(c)} ({periodRange(c)}) · Skor {c.score.toFixed(1).replace('.', ',')}
-                    </option>
-                  ))}
-                </select>
-                {selectedCandidate && (
-                  <p className="tnum text-[12px] text-label2">
-                    Seçili: {selectedCandidate.dayName}, {timeRange(selectedCandidate)} ({periodRange(selectedCandidate)})
-                  </p>
-                )}
+    <div className="pb-8 md:grid md:grid-cols-[minmax(350px,0.96fr)_minmax(0,1.04fr)] md:items-start md:gap-6">
+      {/* SOL PANEL: Plan, Kadro, iOS Ayarlar Formu, Şablon, Döküm */}
+      <div className="space-y-6">
+        {/* Aktif Kulüp ve Plan Seçici */}
+        <section>
+          <h2 className="mb-2 px-1 text-[12px] font-medium uppercase tracking-[0.05em] text-label2">
+            Toplantı Planı
+          </h2>
+          <div className="surface-card group-divider">
+            {profiles.length > 1 && (
+              <div className="no-scrollbar flex gap-2 overflow-x-auto px-4 py-3 md:hidden">
+                {profiles.map((p) => {
+                  const active = p.id === activeProfile.id;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => onSelectProfile(p.id)}
+                      className={`press-scale min-h-[36px] shrink-0 rounded-full px-3.5 text-[13px] font-medium ${
+                        active ? 'bg-accent text-white' : 'bg-fill text-label'
+                      }`}
+                    >
+                      {p.name}
+                    </button>
+                  );
+                })}
               </div>
             )}
+
+            <div className="px-4 py-3">
+              {classes.length === 0 ? (
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-[13px] text-label2">Önce ders programı PDF dosyalarını yükleyin.</p>
+                  <button
+                    type="button"
+                    onClick={onGoPrograms}
+                    className="press-scale min-h-[38px] shrink-0 rounded-xl bg-accent px-3.5 text-[12px] font-semibold text-white"
+                  >
+                    Programlar
+                  </button>
+                </div>
+              ) : result.candidates.length === 0 ? (
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-[13px] text-label2">
+                    Rapor için önce Planla sekmesinden katılımcı şube seçin.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={onGoResults}
+                    className="press-scale min-h-[38px] shrink-0 rounded-xl bg-accent px-3.5 text-[12px] font-semibold text-white"
+                  >
+                    Sonuçlar
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  <label
+                    htmlFor="activity-plan-select"
+                    className="block text-[11px] font-medium text-label3"
+                  >
+                    Raporlanacak Toplantı Saati
+                  </label>
+                  <select
+                    id="activity-plan-select"
+                    value={selectedCandidate?.key ?? ''}
+                    onChange={(e) => onUpdateProfile({ selectedPlanKey: e.target.value })}
+                    className="tnum min-h-[36px] w-full bg-transparent text-[14px] font-medium text-label focus:outline-none"
+                  >
+                    {result.candidates.slice(0, 30).map((c, idx) => (
+                      <option key={c.key} value={c.key}>
+                        #{idx + 1} · {c.dayName} · {timeRange(c)} ({periodRange(c)}) ·{' '}
+                        {c.score.toFixed(1).replace('.', ',')}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Üye Kadrosu (Roster) */}
-      <section>
-        <div className="mb-1.5 flex items-center justify-between px-4">
-          <h2 className="tnum text-[12px] font-medium uppercase tracking-wide text-label2">
-            Üye Kadrosu ({activeProfile.members.length} öğrenci · {rosterClassCount} şube)
-          </h2>
-          {activeProfile.members.length > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                if (confirmClear) {
-                  onSetMembers([]);
-                  setConfirmClear(false);
-                } else {
-                  setConfirmClear(true);
-                }
-              }}
-              className={`text-[12px] font-medium text-red ${confirmClear ? 'font-semibold' : ''}`}
-            >
-              {confirmClear ? 'Tümünü Sil?' : 'Temizle'}
-            </button>
-          )}
-        </div>
-
-        <div className="inset-card group-divider">
-          {/* Planla Senkronizasyon Barı */}
-          <div className="flex items-center justify-between gap-2 px-4 py-2.5">
-            <button
-              type="button"
-              onClick={() => onUpdateProfile({ autoSyncRoster: !activeProfile.autoSyncRoster })}
-              className="flex items-center gap-2 text-left"
-            >
-              <span
-                className={`flex h-5 w-9 items-center rounded-full p-0.5 transition-colors ${
-                  activeProfile.autoSyncRoster ? 'bg-accent' : 'bg-fill'
-                }`}
+        {/* Üye Kadrosu */}
+        <section>
+          <div className="mb-2 flex items-center justify-between px-1">
+            <h2 className="tnum text-[12px] font-medium uppercase tracking-[0.05em] text-label2">
+              Üye Kadrosu ({activeProfile.members.length} · {rosterClassCount} şube)
+            </h2>
+            {activeProfile.members.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (confirmClear) {
+                    onSetMembers([]);
+                    setConfirmClear(false);
+                  } else {
+                    setConfirmClear(true);
+                  }
+                }}
+                className="press-scale text-[12px] font-medium text-label3 hover:text-red active:text-red"
               >
-                <span
-                  className={`h-4 w-4 rounded-full bg-white transition-transform ${
-                    activeProfile.autoSyncRoster ? 'translate-x-4' : 'translate-x-0'
-                  }`}
+                {confirmClear ? <span className="text-red font-semibold">Tümünü Sil?</span> : 'Temizle'}
+              </button>
+            )}
+          </div>
+
+          <div className="surface-card group-divider">
+            {/* Otomatik eşitleme satırı — Gerçek iOS Switch */}
+            <div className="flex min-h-[52px] items-center justify-between gap-3 px-4 py-2.5">
+              <div className="min-w-0 flex-1">
+                <div className="text-[14px] font-medium text-label">
+                  Planla ile otomatik eşitle
+                </div>
+                <div className="text-[11.5px] text-label3">
+                  Üye eklenince şube sayıları güncellenir
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-2.5">
+                {activeProfile.members.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleSyncClick}
+                    className="press-scale inline-flex h-8 w-8 items-center justify-center rounded-lg text-accent hover:bg-hover"
+                    aria-label="Şimdi eşitle"
+                    title="Şimdi eşitle"
+                  >
+                    {syncDone ? (
+                      <Check size={16} strokeWidth={2} className="text-green" />
+                    ) : (
+                      <RefreshCw size={15} strokeWidth={1.75} />
+                    )}
+                  </button>
+                )}
+                <IosSwitch
+                  checked={Boolean(activeProfile.autoSyncRoster)}
+                  ariaLabel="Planla ile otomatik eşitle"
+                  onChange={(next) => onUpdateProfile({ autoSyncRoster: next })}
                 />
-              </span>
-              <span className="text-[13px] font-medium text-label">Planla ile otomatik eşitle</span>
-            </button>
-
-            <button
-              type="button"
-              disabled={activeProfile.members.length === 0}
-              onClick={handleSyncClick}
-              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-fill px-2.5 py-1.5 text-[12px] font-semibold text-label active:opacity-70 disabled:opacity-40"
-            >
-              {syncDone ? <Check size={14} strokeWidth={1.75} /> : <RefreshCw size={13} strokeWidth={1.75} />}
-              {syncDone ? 'Eşitlendi' : 'Şimdi Eşitle'}
-            </button>
-          </div>
-
-          {/* Tekli / Toplu Ekleme Seçici */}
-          <div className="px-4 py-3">
-            <div className="grid grid-cols-2 rounded-xl bg-fill p-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setAddMode('single');
-                  setImportNote(null);
-                }}
-                className={`rounded-lg py-1.5 text-[13px] font-semibold transition-colors ${
-                  addMode === 'single' ? 'bg-card text-label' : 'text-label2'
-                }`}
-              >
-                Tekli Ekle
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setAddMode('bulk');
-                  setImportNote(null);
-                }}
-                className={`rounded-lg py-1.5 text-[13px] font-semibold transition-colors ${
-                  addMode === 'bulk' ? 'bg-card text-label' : 'text-label2'
-                }`}
-              >
-                Toplu Yapıştır
-              </button>
+              </div>
             </div>
 
+            {/* Segmented Control: Tekli / Toplu */}
+            <div className="px-4 py-3">
+              <div className="grid grid-cols-2 rounded-xl bg-fill p-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAddMode('single');
+                    setImportNote(null);
+                  }}
+                  className={`tap-motion min-h-[34px] rounded-[9px] text-[13px] font-semibold ${
+                    addMode === 'single' ? 'bg-card text-label' : 'text-label2'
+                  }`}
+                >
+                  Tekli Ekle
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAddMode('bulk');
+                    setImportNote(null);
+                  }}
+                  className={`tap-motion min-h-[34px] rounded-[9px] text-[13px] font-semibold ${
+                    addMode === 'bulk' ? 'bg-card text-label' : 'text-label2'
+                  }`}
+                >
+                  Toplu Yapıştır
+                </button>
+              </div>
+            </div>
+
+            {/* iOS Ayarlar tarzı tek parça giriş satırları (kutu içi kutu yok) */}
             {addMode === 'single' ? (
-              <div className="mt-3 space-y-2">
-                <input
-                  type="text"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleAddSingle()}
-                  placeholder="Ad Soyad"
-                  className="w-full rounded-xl bg-fill px-3 py-2 text-[14px] text-label placeholder:text-label2 focus:outline-none"
-                />
-                <div className="grid grid-cols-5 gap-2">
+              <div className="group-divider">
+                <div className="flex min-h-[46px] items-center gap-3 px-4">
+                  <label htmlFor="member-name" className="w-20 shrink-0 text-[13px] text-label2">
+                    Ad Soyad
+                  </label>
                   <input
+                    id="member-name"
+                    type="text"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && handleAddSingle()}
+                    placeholder="Örn. Ali Yılmaz"
+                    className="min-h-[44px] min-w-0 flex-1 bg-transparent text-[14px] text-label placeholder:text-label3 focus:outline-none"
+                  />
+                </div>
+                <div className="flex min-h-[46px] items-center gap-3 px-4">
+                  <label htmlFor="member-no" className="w-20 shrink-0 text-[13px] text-label2">
+                    Okul No
+                  </label>
+                  <input
+                    id="member-no"
                     type="text"
                     inputMode="numeric"
                     value={studentNo}
                     onChange={(e) => setStudentNo(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleAddSingle()}
-                    placeholder="Okul No"
-                    className="tnum col-span-2 rounded-xl bg-fill px-3 py-2 text-[14px] text-label placeholder:text-label2 focus:outline-none"
+                    placeholder="1425"
+                    className="tnum min-h-[44px] min-w-0 flex-1 bg-transparent text-[14px] text-label placeholder:text-label3 focus:outline-none"
                   />
+                </div>
+                <div className="flex min-h-[46px] items-center justify-between gap-3 px-4 py-1">
+                  <label htmlFor="member-cls" className="w-20 shrink-0 text-[13px] text-label2">
+                    Şube
+                  </label>
                   {knownClassNames.length > 0 ? (
                     <select
+                      id="member-cls"
                       value={className}
                       onChange={(e) => setClassName(e.target.value)}
-                      className="tnum col-span-2 rounded-xl bg-fill px-2.5 py-2 text-[14px] font-medium text-label focus:outline-none"
+                      className="tnum min-h-[40px] min-w-0 flex-1 bg-transparent text-[14px] font-medium text-label focus:outline-none"
                     >
                       {knownClassNames.map((cn) => (
                         <option key={cn} value={cn}>
@@ -492,41 +516,45 @@ export function ActivityTab({
                     </select>
                   ) : (
                     <input
+                      id="member-cls"
                       type="text"
                       value={className}
                       onChange={(e) => setClassName(e.target.value)}
                       placeholder="11İ"
-                      className="tnum col-span-2 rounded-xl bg-fill px-3 py-2 text-[14px] text-label placeholder:text-label2 focus:outline-none"
+                      className="tnum min-h-[40px] min-w-0 flex-1 bg-transparent text-[14px] text-label placeholder:text-label3 focus:outline-none"
                     />
                   )}
                   <button
                     type="button"
                     disabled={!fullName.trim() || !className.trim()}
                     onClick={handleAddSingle}
-                    className="inline-flex items-center justify-center rounded-xl bg-accent text-[14px] font-semibold text-white active:opacity-80 disabled:opacity-40"
-                    aria-label="Üye ekle"
+                    className="press-scale inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl bg-accent px-3.5 text-[13px] font-semibold text-white disabled:opacity-40"
                   >
-                    <UserPlus size={17} strokeWidth={1.75} />
+                    <UserPlus size={15} strokeWidth={1.75} />
+                    Ekle
                   </button>
                 </div>
               </div>
             ) : (
-              <div className="mt-3 space-y-2">
+              <div className="space-y-2.5 px-4 py-3">
                 <p className="text-[12px] text-label2">
-                  Her satıra bir öğrenci yapıştırın: <span className="tnum font-medium text-label">Ad Soyad - Okul No - Şube</span>
+                  Satır başına bir öğrenci:{' '}
+                  <span className="tnum font-medium text-label">Ad Soyad - Okul No - Şube</span>
                 </p>
                 <textarea
                   value={bulkText}
                   onChange={(e) => setBulkText(e.target.value)}
                   rows={5}
-                  placeholder={'Ali Yılmaz - 1425 - 11İ\nZeynep Kaya - 1034 - 10H\nEmre Demir - 1280 - 11M'}
-                  className="tnum w-full resize-y rounded-xl bg-fill px-3 py-2.5 text-[13px] leading-relaxed text-label placeholder:text-label2 focus:outline-none"
+                  placeholder={
+                    'Ali Yılmaz - 1425 - 11İ\nZeynep Kaya - 1034 - 10H\nEmre Demir - 1280 - 11M'
+                  }
+                  className="tnum w-full resize-y bg-transparent py-1 text-[13px] leading-relaxed text-label placeholder:text-label3 focus:outline-none"
                 />
                 <button
                   type="button"
                   disabled={!bulkText.trim()}
                   onClick={handleBulkImport}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-accent py-2.5 text-[14px] font-semibold text-white active:opacity-80 disabled:opacity-40"
+                  className="press-scale flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-accent text-[14px] font-semibold text-white disabled:opacity-40"
                 >
                   <Users size={16} strokeWidth={1.75} />
                   Listeyi İçeri Aktar
@@ -535,247 +563,235 @@ export function ActivityTab({
             )}
 
             {importNote && (
-              <p
-                className="mt-2 rounded-lg bg-fill px-3 py-1.5 text-[12px] font-medium"
-                style={{ color: importNote.kind === 'ok' ? 'var(--green)' : 'var(--orange)' }}
-              >
-                {importNote.text}
-              </p>
+              <div className="px-4 py-2.5">
+                <p
+                  className={`text-[12px] font-medium ${
+                    importNote.kind === 'ok' ? 'text-green' : 'text-orange'
+                  }`}
+                >
+                  {importNote.text}
+                </p>
+              </div>
             )}
-          </div>
 
-          {/* Üye Listesi */}
-          {sortedMembers.length > 6 && (
-            <div className="px-4 py-2.5">
-              <div className="flex items-center gap-2 rounded-xl bg-fill px-3 py-1.5">
-                <Search size={15} strokeWidth={1.75} className="shrink-0 text-label2" />
+            {/* Arama */}
+            {sortedMembers.length > 6 && (
+              <div className="flex min-h-[44px] items-center gap-2.5 px-4">
+                <Search size={15} strokeWidth={1.75} className="shrink-0 text-label3" />
                 <input
                   type="text"
                   value={memberQuery}
                   onChange={(e) => setMemberQuery(e.target.value)}
                   placeholder="Öğrenci ara..."
-                  className="min-w-0 flex-1 bg-transparent text-[14px] text-label placeholder:text-label2 focus:outline-none"
+                  className="min-h-[40px] min-w-0 flex-1 bg-transparent text-[14px] text-label placeholder:text-label3 focus:outline-none"
                 />
               </div>
-            </div>
-          )}
+            )}
 
-          {filteredMembers.length > 0 && (
-            <div className="max-h-72 overflow-y-auto">
-              {filteredMembers.map((m) => (
-                <div
-                  key={m.id}
-                  className="hairline-t flex items-center justify-between gap-2 px-4 py-2.5"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-[14px] font-medium text-label">{m.fullName}</div>
-                    <div className="tnum mt-0.5 flex items-center gap-2 text-[12px] text-label2">
-                      <span className="rounded bg-fill px-1.5 py-0.5 font-semibold text-label">
-                        {m.className}
-                      </span>
-                      <span>{m.studentNo ? `No: ${m.studentNo}` : 'No girilmedi'}</span>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveMember(m.id)}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-fill text-red active:opacity-70"
-                    aria-label={`${m.fullName} sil`}
+            {/* Üye Listesi — çerçevesiz zarif silme ikonu */}
+            {filteredMembers.length > 0 && (
+              <div className="max-h-72 overflow-y-auto">
+                {filteredMembers.map((m) => (
+                  <div
+                    key={m.id}
+                    className="hairline-t flex min-h-[50px] items-center justify-between gap-2 pl-4 pr-1.5"
                   >
-                    <Trash2 size={14} strokeWidth={1.75} />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Resmi Rapor Üst Bilgileri */}
-      <section>
-        <h2 className="mb-1.5 px-4 text-[12px] font-medium uppercase tracking-wide text-label2">
-          Rapor Üst Bilgileri
-        </h2>
-        <div className="inset-card group-divider">
-          <div className="space-y-1 px-4 py-2.5">
-            <label className="block text-[11px] font-medium text-label2">Okul Adı</label>
-            <input
-              type="text"
-              value={activeProfile.reportMeta.schoolName}
-              onChange={(e) => updateMeta({ schoolName: e.target.value })}
-              placeholder={detectedSchool}
-              className="w-full bg-transparent text-[14px] font-medium text-label placeholder:text-label2 focus:outline-none"
-            />
+                    <div className="min-w-0 flex-1 py-2">
+                      <div className="truncate text-[14px] font-medium text-label">{m.fullName}</div>
+                      <div className="tnum mt-0.5 text-[12px] text-label3">
+                        {m.className}
+                        {m.studentNo ? ` · No ${m.studentNo}` : ''}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveMember(m.id)}
+                      className="press-scale flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-label3 hover:text-red active:text-red"
+                      aria-label={`${m.fullName} sil`}
+                    >
+                      <Trash2 size={16} strokeWidth={1.75} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
+        </section>
 
-          <div className="flex items-center justify-between px-4 py-2.5">
-            <div>
-              <div className="text-[11px] font-medium text-label2">Kulüp Adı</div>
-              <div className="text-[14px] font-medium text-label">{activeProfile.name}</div>
-            </div>
-            <span className="text-[11px] text-label2">Aktif profilden</span>
-          </div>
-
-          <div className="space-y-1 px-4 py-2.5">
-            <label className="block text-[11px] font-medium text-label2">
-              Faaliyet / Toplantı Konusu
-            </label>
-            <input
-              type="text"
-              value={activeProfile.reportMeta.topic}
-              onChange={(e) => updateMeta({ topic: e.target.value })}
-              placeholder={`${activeProfile.name} Haftalık Planlama ve Proje Çalışması`}
-              className="w-full bg-transparent text-[14px] text-label placeholder:text-label2 focus:outline-none"
-            />
-          </div>
-
-          <div className="flex items-end justify-between gap-2 px-4 py-2.5">
-            <div className="min-w-0 flex-1 space-y-1">
-              <label className="block text-[11px] font-medium text-label2">Faaliyet Tarihi</label>
+        {/* Rapor Üst Bilgileri — iOS Ayarlar tek parça hairline listesi */}
+        <section>
+          <h2 className="mb-2 px-1 text-[12px] font-medium uppercase tracking-[0.05em] text-label2">
+            Dilekçe Bilgileri
+          </h2>
+          <div className="surface-card group-divider">
+            <div className="flex min-h-[50px] items-center gap-3 px-4">
+              <label htmlFor="meta-school" className="w-24 shrink-0 text-[13px] text-label2">
+                Okul Adı
+              </label>
               <input
+                id="meta-school"
+                type="text"
+                value={activeProfile.reportMeta.schoolName}
+                onChange={(e) => updateMeta({ schoolName: e.target.value })}
+                placeholder={detectedSchool}
+                className="min-h-[44px] min-w-0 flex-1 bg-transparent text-[14px] text-label placeholder:text-label3 focus:outline-none"
+              />
+            </div>
+
+            <div className="flex min-h-[46px] items-center justify-between gap-3 px-4">
+              <span className="w-24 shrink-0 text-[13px] text-label2">Kulüp Adı</span>
+              <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-label">
+                {activeProfile.name}
+              </span>
+              <span className="shrink-0 text-[11px] text-label3">Profilden</span>
+            </div>
+
+            <div className="flex min-h-[50px] items-center gap-3 px-4">
+              <label htmlFor="meta-topic" className="w-24 shrink-0 text-[13px] text-label2">
+                Konu
+              </label>
+              <input
+                id="meta-topic"
+                type="text"
+                value={activeProfile.reportMeta.topic}
+                onChange={(e) => updateMeta({ topic: e.target.value })}
+                placeholder={`${activeProfile.name} Proje Çalışması`}
+                className="min-h-[44px] min-w-0 flex-1 bg-transparent text-[14px] text-label placeholder:text-label3 focus:outline-none"
+              />
+            </div>
+
+            <div className="flex min-h-[50px] items-center gap-3 px-4">
+              <label htmlFor="meta-date" className="w-24 shrink-0 text-[13px] text-label2">
+                Tarih
+              </label>
+              <input
+                id="meta-date"
                 type="text"
                 value={activeProfile.reportMeta.date}
                 onChange={(e) => updateMeta({ date: e.target.value })}
-                placeholder={selectedCandidate ? suggestDateForWeekday(selectedCandidate.day) : 'GG.AA.YYYY'}
-                className="tnum w-full bg-transparent text-[14px] text-label placeholder:text-label2 focus:outline-none"
+                placeholder={
+                  selectedCandidate ? suggestDateForWeekday(selectedCandidate.day) : 'GG.AA.YYYY'
+                }
+                className="tnum min-h-[44px] min-w-0 flex-1 bg-transparent text-[14px] text-label placeholder:text-label3 focus:outline-none"
               />
+              {selectedCandidate && (
+                <button
+                  type="button"
+                  onClick={() => updateMeta({ date: suggestDateForWeekday(selectedCandidate.day) })}
+                  className="press-scale shrink-0 text-[12px] font-semibold text-accent"
+                >
+                  Öner
+                </button>
+              )}
             </div>
-            {selectedCandidate && (
-              <button
-                type="button"
-                onClick={() => updateMeta({ date: suggestDateForWeekday(selectedCandidate.day) })}
-                className="shrink-0 rounded-lg bg-fill px-2.5 py-1 text-[12px] font-medium text-accent active:opacity-70"
-              >
-                Tarih Öner
-              </button>
-            )}
-          </div>
 
-          <div className="grid grid-cols-2 gap-3 px-4 py-2.5">
-            <div className="space-y-1">
-              <label className="block text-[11px] font-medium text-label2">
-                Danışman Öğretmen
+            <div className="flex min-h-[50px] items-center gap-3 px-4">
+              <label htmlFor="meta-advisor" className="w-24 shrink-0 text-[13px] text-label2">
+                Danışman
               </label>
               <input
+                id="meta-advisor"
                 type="text"
                 value={activeProfile.reportMeta.advisorName}
                 onChange={(e) => updateMeta({ advisorName: e.target.value })}
                 placeholder="Örn. Ayşe Demir"
-                className="w-full bg-transparent text-[14px] text-label placeholder:text-label2 focus:outline-none"
+                className="min-h-[44px] min-w-0 flex-1 bg-transparent text-[14px] text-label placeholder:text-label3 focus:outline-none"
               />
             </div>
-            <div className="space-y-1">
-              <label className="block text-[11px] font-medium text-label2">
-                Branş / Ünvan
+
+            <div className="flex min-h-[50px] items-center gap-3 px-4">
+              <label htmlFor="meta-adv-title" className="w-24 shrink-0 text-[13px] text-label2">
+                Branş
               </label>
               <input
+                id="meta-adv-title"
                 type="text"
                 value={activeProfile.reportMeta.advisorTitle ?? ''}
                 onChange={(e) => updateMeta({ advisorTitle: e.target.value })}
                 placeholder="Fizik Öğretmeni"
-                className="w-full bg-transparent text-[14px] text-label placeholder:text-label2 focus:outline-none"
+                className="min-h-[44px] min-w-0 flex-1 bg-transparent text-[14px] text-label placeholder:text-label3 focus:outline-none"
               />
             </div>
-          </div>
 
-          <div className="grid grid-cols-2 gap-3 px-4 py-2.5">
-            <div className="space-y-1">
-              <label className="block text-[11px] font-medium text-label2">
-                Müdür / Md. Yrd. Adı
+            <div className="flex min-h-[50px] items-center gap-3 px-4">
+              <label htmlFor="meta-principal" className="w-24 shrink-0 text-[13px] text-label2">
+                İdareci Adı
               </label>
               <input
+                id="meta-principal"
                 type="text"
                 value={activeProfile.reportMeta.principalName}
                 onChange={(e) => updateMeta({ principalName: e.target.value })}
                 placeholder="İsteğe bağlı"
-                className="w-full bg-transparent text-[14px] text-label placeholder:text-label2 focus:outline-none"
+                className="min-h-[44px] min-w-0 flex-1 bg-transparent text-[14px] text-label placeholder:text-label3 focus:outline-none"
               />
             </div>
-            <div className="space-y-1">
-              <label className="block text-[11px] font-medium text-label2">İmza Ünvanı</label>
+
+            <div className="flex min-h-[50px] items-center gap-3 px-4">
+              <label htmlFor="meta-pr-title" className="w-24 shrink-0 text-[13px] text-label2">
+                Ünvan
+              </label>
               <input
+                id="meta-pr-title"
                 type="text"
                 value={activeProfile.reportMeta.principalTitle}
                 onChange={(e) => updateMeta({ principalTitle: e.target.value })}
                 placeholder="Okul Müdürü"
-                className="w-full bg-transparent text-[14px] text-label placeholder:text-label2 focus:outline-none"
+                className="min-h-[44px] min-w-0 flex-1 bg-transparent text-[14px] text-label placeholder:text-label3 focus:outline-none"
+              />
+            </div>
+
+            <div className="flex min-h-[56px] items-center justify-between gap-3 px-4 py-2.5">
+              <div className="min-w-0 flex-1">
+                <div className="text-[14px] font-medium text-label">
+                  FKB/Mat dersleri sütunu
+                </div>
+                <div className="text-[11.5px] text-label3">
+                  Sınıfta kalınacak dersleri liste görünümünde göster
+                </div>
+              </div>
+              <IosSwitch
+                checked={activeProfile.reportMeta.includeBlockedColumn}
+                ariaLabel="FKB/Mat dersleri sütunu"
+                onChange={(next) => updateMeta({ includeBlockedColumn: next })}
+              />
+            </div>
+
+            <div className="flex min-h-[56px] items-center justify-between gap-3 px-4 py-2.5">
+              <div className="min-w-0 flex-1">
+                <div className="text-[14px] font-medium text-label">
+                  Tarihi üst başlıkta göster
+                </div>
+                <div className="text-[11.5px] text-label3">
+                  Tarih sağ üste yazılır, hücreler saf 2 satır kalır
+                </div>
+              </div>
+              <IosSwitch
+                checked={Boolean(activeProfile.reportMeta.dateInHeader)}
+                ariaLabel="Tarihi üst başlıkta göster"
+                onChange={(next) => updateMeta({ dateInHeader: next })}
               />
             </div>
           </div>
+        </section>
 
-          <button
-            type="button"
-            onClick={() => updateMeta({ includeBlockedColumn: !activeProfile.reportMeta.includeBlockedColumn })}
-            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left active:bg-fill/50"
-          >
-            <div className="min-w-0 flex-1">
-              <div className="text-[14px] font-medium text-label">
-                Sınıfta kalacağı (FKB/Mat) dersler sütunu
-              </div>
-              <div className="text-[12px] text-label2">
-                Öğretmen ve idare için korunan dersleri raporda göster
-              </div>
+        {/* Öğrenci / Ders Bazlı Özet */}
+        {report && selectedCandidate && (
+          <section className="space-y-3">
+            <div className="flex items-center justify-between px-1">
+              <h2 className="text-[12px] font-medium uppercase tracking-[0.05em] text-label2">
+                İzin Dökümü
+              </h2>
+              <span className="tnum text-[12px] text-label3">
+                {report.totalExcusedHours} izinli kişi-ders
+              </span>
             </div>
-            <span
-              className={`flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors ${
-                activeProfile.reportMeta.includeBlockedColumn ? 'bg-accent' : 'bg-fill'
-              }`}
-            >
-              <span
-                className={`h-4 w-4 rounded-full bg-white transition-transform ${
-                  activeProfile.reportMeta.includeBlockedColumn ? 'translate-x-4' : 'translate-x-0'
-                }`}
-              />
-            </span>
-          </button>
 
-          <button
-            type="button"
-            onClick={() => updateMeta({ dateInHeader: !activeProfile.reportMeta.dateInHeader })}
-            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left active:bg-fill/50"
-          >
-            <div className="min-w-0 flex-1">
-              <div className="text-[14px] font-medium text-label">
-                Tarihi üst başlıkta göster (hücrede tekrarlama)
-              </div>
-              <div className="text-[12px] text-label2">
-                Açıkken tarih sağ üste tek sefer yazılır, satırlar saf 2 satır kalır
-              </div>
-            </div>
-            <span
-              className={`flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors ${
-                activeProfile.reportMeta.dateInHeader ? 'bg-accent' : 'bg-fill'
-              }`}
-            >
-              <span
-                className={`h-4 w-4 rounded-full bg-white transition-transform ${
-                  activeProfile.reportMeta.dateInHeader ? 'translate-x-4' : 'translate-x-0'
-                }`}
-              />
-            </span>
-          </button>
-        </div>
-      </section>
-
-      {/* Otomatik Faaliyet İzin Listesi Önizleme */}
-      {report && selectedCandidate && (
-        <section className="space-y-3">
-          <div className="flex items-center justify-between px-4">
-            <h2 className="text-[12px] font-medium uppercase tracking-wide text-label2">
-              Faaliyet İzin Raporu
-            </h2>
-            <span className="tnum text-[12px] text-label2">
-              {report.totalExcusedHours} izinli kişi-ders
-            </span>
-          </div>
-
-          {/* Görünüm seçici */}
-          <div className="inset-card p-1">
             <div className="grid grid-cols-2 rounded-xl bg-fill p-1">
               <button
                 type="button"
                 onClick={() => setViewMode('student')}
-                className={`rounded-lg py-2 text-[13px] font-semibold transition-colors ${
+                className={`tap-motion min-h-[36px] rounded-[9px] text-[13px] font-semibold ${
                   viewMode === 'student' ? 'bg-card text-label' : 'text-label2'
                 }`}
               >
@@ -784,118 +800,109 @@ export function ActivityTab({
               <button
                 type="button"
                 onClick={() => setViewMode('period')}
-                className={`rounded-lg py-2 text-[13px] font-semibold transition-colors ${
+                className={`tap-motion min-h-[36px] rounded-[9px] text-[13px] font-semibold ${
                   viewMode === 'period' ? 'bg-card text-label' : 'text-label2'
                 }`}
               >
-                Ders Bazlı (Yoklama)
+                Ders Bazlı
               </button>
             </div>
-          </div>
 
-          {report.rows.length === 0 ? (
-            <div className="inset-card px-4 py-6 text-center">
-              <p className="text-[14px] font-medium text-label">Kadroda henüz öğrenci yok</p>
-              <p className="mt-1 text-[12px] text-label2">
-                Yukarıdan tek tek veya toplu yapıştırarak kulüp üyelerini ekleyin.
-              </p>
-            </div>
-          ) : viewMode === 'student' ? (
-            <div className="inset-card group-divider">
-              {report.rows.map((r) => (
-                <div key={r.member.id} className="space-y-1.5 px-4 py-3">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <div className="min-w-0 truncate text-[15px] font-semibold text-label">
-                      <span className="tnum mr-1.5 text-[12px] font-medium text-label2">
-                        {r.no}.
+            {report.rows.length === 0 ? (
+              <div className="surface-card px-4 py-6 text-center">
+                <p className="text-[14px] font-medium text-label">Kadroda henüz öğrenci yok</p>
+                <p className="mt-1 text-[12px] text-label2">
+                  Yukarıdan tek tek veya toplu yapıştırarak kulüp üyelerini ekleyin.
+                </p>
+              </div>
+            ) : viewMode === 'student' ? (
+              <div className="surface-card group-divider">
+                {report.rows.map((r) => (
+                  <div key={r.member.id} className="space-y-1 px-4 py-3">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <div className="min-w-0 truncate text-[14.5px] font-semibold text-label">
+                        <span className="tnum mr-1.5 text-[12px] font-medium text-label3">
+                          {r.no}.
+                        </span>
+                        {r.member.fullName}
+                      </div>
+                      <span className="tnum shrink-0 text-[12px] font-medium text-label2">
+                        {r.member.className}
+                        {r.member.studentNo ? ` · ${r.member.studentNo}` : ''}
                       </span>
-                      {r.member.fullName}
                     </div>
-                    <span className="tnum shrink-0 rounded-md bg-fill px-2 py-0.5 text-[12px] font-semibold text-label">
-                      {r.member.className}
-                      {r.member.studentNo ? ` · ${r.member.studentNo}` : ''}
-                    </span>
-                  </div>
 
-                  {r.missingClass ? (
-                    <p className="text-[12px] font-medium" style={{ color: 'var(--orange)' }}>
-                      Bu şubenin ders programı PDF dosyası yüklü değil.
-                    </p>
-                  ) : (
-                    <>
-                      <div className="text-[13px] text-label">
-                        <span className="font-medium text-label2">İzinli: </span>
-                        <span className="tnum font-semibold" style={{ color: 'var(--green)' }}>
-                          {r.excusedPeriodsText}
+                    {r.missingClass ? (
+                      <p className="text-[12px] font-medium text-orange">
+                        Bu şubenin ders programı PDF dosyası yüklü değil.
+                      </p>
+                    ) : (
+                      <>
+                        <div className="tnum text-[12.5px] text-label2">
+                          <span className="font-medium text-green">{r.excusedPeriodsText}</span>
+                          {' · '}
+                          <span>{r.excusedLessonsText}</span>
+                        </div>
+                        {activeProfile.reportMeta.includeBlockedColumn &&
+                          r.blockedPeriods.length > 0 && (
+                            <div className="tnum text-[12px] text-orange">
+                              FKB/Mat: {r.blockedLessonsText}
+                            </div>
+                          )}
+                      </>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {report.byPeriod.map((p) => (
+                  <div key={p.period.index} className="surface-card group-divider">
+                    <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+                      <div className="tnum text-[14px] font-semibold text-label">
+                        {p.period.index}. Ders{' '}
+                        <span className="font-normal text-label3">
+                          ({p.period.start}–{p.period.end})
                         </span>
                       </div>
-                      <div className="tnum text-[12px] leading-snug text-label2">
-                        <span className="font-medium text-label">Çıkacağı: </span>
-                        {r.excusedLessonsText}
-                      </div>
-                      {activeProfile.reportMeta.includeBlockedColumn && r.blockedPeriods.length > 0 && (
-                        <div className="tnum text-[12px] leading-snug" style={{ color: 'var(--orange)' }}>
-                          <span className="font-medium">Sınıfta kalacağı: </span>
-                          {r.blockedLessonsText}
-                        </div>
-                      )}
-                    </>
-                  )}
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="space-y-2.5">
-              {report.byPeriod.map((p) => (
-                <div key={p.period.index} className="inset-card group-divider">
-                  <div className="flex items-center justify-between gap-2 px-4 py-2.5">
-                    <div className="tnum text-[14px] font-semibold text-label">
-                      {p.period.index}. Ders{' '}
-                      <span className="font-normal text-label2">
-                        ({p.period.start}–{p.period.end})
+                      <span className="tnum text-[12px] font-medium text-label2">
+                        {p.excused.length} çıkan
                       </span>
                     </div>
-                    <span className="tnum rounded-full bg-fill px-2.5 py-0.5 text-[12px] font-semibold text-label">
-                      {p.excused.length} çıkan
-                    </span>
-                  </div>
 
-                  <div className="space-y-2 px-4 py-3">
-                    {p.excused.length === 0 ? (
-                      <p className="text-[12px] text-label2">Bu derste izinli öğrenci yok.</p>
-                    ) : (
-                      <div className="space-y-1">
-                        {p.excused.map((e) => (
-                          <div
-                            key={e.member.id}
-                            className="flex items-center justify-between gap-2 text-[13px]"
-                          >
-                            <span className="min-w-0 truncate text-label">
-                              <strong className="font-semibold">{e.member.fullName}</strong>{' '}
-                              <span className="tnum text-label2">
-                                ({e.member.className}
-                                {e.member.studentNo ? ` · ${e.member.studentNo}` : ''})
+                    <div className="space-y-2 px-4 py-3">
+                      {p.excused.length === 0 ? (
+                        <p className="text-[12px] text-label3">Bu derste izinli öğrenci yok.</p>
+                      ) : (
+                        <div className="space-y-1.5">
+                          {p.excused.map((e) => (
+                            <div
+                              key={e.member.id}
+                              className="flex items-center justify-between gap-2 text-[13px]"
+                            >
+                              <span className="min-w-0 truncate text-label">
+                                <span className="font-medium">{e.member.fullName}</span>{' '}
+                                <span className="tnum text-[12px] text-label3">
+                                  {e.member.className}
+                                </span>
                               </span>
-                            </span>
-                            <span className="shrink-0 text-[12px] font-medium text-label2">
-                              {e.code}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    {activeProfile.reportMeta.includeBlockedColumn && p.inClass.length > 0 && (
-                      <div className="hairline-t pt-2">
-                        <div className="mb-1 text-[11px] font-medium text-label2">
-                          Sınıfta kalanlar (FKB/Mat)
+                              <span className="shrink-0 text-[12px] text-label2">{e.code}</span>
+                            </div>
+                          ))}
                         </div>
-                        <div className="space-y-1">
+                      )}
+
+                      {activeProfile.reportMeta.includeBlockedColumn && p.inClass.length > 0 && (
+                        <div className="hairline-t space-y-1 pt-2">
+                          <div className="text-[11px] font-medium text-label3">
+                            Sınıfta kalanlar (FKB/Mat)
+                          </div>
                           {p.inClass.map((s) => (
                             <div
                               key={s.member.id}
-                              className="flex items-center justify-between gap-2 text-[12px]"
-                              style={{ color: s.hidden ? 'var(--orange)' : 'var(--label2)' }}
+                              className={`flex items-center justify-between gap-2 text-[12px] ${
+                                s.hidden ? 'text-orange' : 'text-label2'
+                              }`}
                             >
                               <span className="min-w-0 truncate">
                                 {s.member.fullName} ({s.member.className})
@@ -904,130 +911,152 @@ export function ActivityTab({
                             </div>
                           ))}
                         </div>
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          )}
+                ))}
+              </div>
+            )}
+          </section>
+        )}
 
-          {/* DOCX Şablon Yönetimi */}
-          <div className="pt-2">
-            <div className="mb-1.5 flex items-center justify-between px-4">
-              <h3 className="text-[12px] font-medium uppercase tracking-wide text-label2">
-                Belge Şablonu (.docx)
-              </h3>
-              <button
-                type="button"
-                onClick={() => setTagsOpen(true)}
-                className="inline-flex items-center gap-1 text-[12px] font-medium text-accent active:opacity-70"
-              >
-                <Info size={14} strokeWidth={1.75} />
-                Şablon Etiketleri
-              </button>
-            </div>
-            <div className="inset-card group-divider">
-              <div className="flex items-center justify-between gap-2 px-4 py-3">
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-[14px] font-medium text-label">
-                    {customTemplate ? customTemplate.name : 'faaliyet_sablon.docx'}
-                  </div>
-                  <div className="text-[12px] text-label2">
-                    {customTemplate
-                      ? `Özel şablon aktif${customTemplate.updatedAt ? ` · ${customTemplate.updatedAt}` : ''}`
-                      : 'Varsayılan AAAL resmi dilekçe şablonu'}
-                  </div>
-                </div>
-                {customTemplate && (
-                  <button
-                    type="button"
-                    onClick={handleResetTemplate}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-fill px-2.5 py-1.5 text-[12px] font-medium text-label active:opacity-70"
-                  >
-                    <RotateCcw size={13} strokeWidth={1.75} />
-                    Varsayılana Dön
-                  </button>
-                )}
-              </div>
-              <div className="px-4 py-2.5">
-                <label className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-fill py-2 text-[13px] font-semibold text-label active:opacity-75">
-                  <FileUp size={15} strokeWidth={1.75} />
-                  <span>Özel Şablon Yükle (.docx)</span>
-                  <input
-                    type="file"
-                    accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                    onChange={handleUploadTemplate}
-                    className="sr-only"
-                  />
-                </label>
-                {templateNote && (
-                  <p
-                    className="mt-2 text-[12px] font-medium"
-                    style={{ color: templateNote.kind === 'ok' ? 'var(--green)' : 'var(--red)' }}
-                  >
-                    {templateNote.text}
-                  </p>
-                )}
-              </div>
-            </div>
+        {/* DOCX Şablon Yönetimi */}
+        <section>
+          <div className="mb-2 flex items-center justify-between px-1">
+            <h3 className="text-[12px] font-medium uppercase tracking-[0.05em] text-label2">
+              Belge Şablonu (.docx)
+            </h3>
+            <button
+              type="button"
+              onClick={() => setTagsOpen(true)}
+              className="press-scale inline-flex items-center gap-1 text-[12px] font-medium text-accent"
+            >
+              <Info size={14} strokeWidth={1.75} />
+              Etiketler
+            </button>
           </div>
+          <div className="surface-card group-divider">
+            <div className="flex items-center justify-between gap-2 px-4 py-3">
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[14px] font-medium text-label">
+                  {customTemplate ? customTemplate.name : 'faaliyet_sablon.docx'}
+                </div>
+                <div className="text-[12px] text-label3">
+                  {customTemplate
+                    ? `Özel şablon${customTemplate.updatedAt ? ` · ${customTemplate.updatedAt}` : ''}`
+                    : 'Varsayılan AAAL resmi dilekçe şablonu'}
+                </div>
+              </div>
+              {customTemplate && (
+                <button
+                  type="button"
+                  onClick={handleResetTemplate}
+                  className="press-scale inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-xl bg-fill px-2.5 text-[12px] font-medium text-label"
+                >
+                  <RotateCcw size={13} strokeWidth={1.75} />
+                  Sıfırla
+                </button>
+              )}
+            </div>
+            <label className="press-scale flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 px-4 text-[13.5px] font-medium text-accent hover:bg-hover/60">
+              <FileUp size={15} strokeWidth={1.75} />
+              <span>Özel Şablon Yükle (.docx)</span>
+              <input
+                type="file"
+                accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                onChange={handleUploadTemplate}
+                className="sr-only"
+              />
+            </label>
+            {templateNote && (
+              <p
+                className={`px-4 py-2.5 text-[12px] font-medium ${
+                  templateNote.kind === 'ok' ? 'text-green' : 'text-red'
+                }`}
+              >
+                {templateNote.text}
+              </p>
+            )}
+          </div>
+        </section>
 
-          {/* Çıktı Butonları */}
-          <div className="space-y-2 pt-1">
-            <div className="grid grid-cols-2 gap-2">
+        {/* Telefon Çıktı Butonları (< 768px) */}
+        {docxData && (
+          <div className="space-y-2.5 pt-1 md:hidden">
+            <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
-                disabled={docxBusy || !docxData}
+                disabled={docxBusy}
                 onClick={() => handleExportDocx(false)}
-                className="flex items-center justify-center gap-1.5 rounded-2xl bg-accent py-3.5 text-[15px] font-semibold text-white active:opacity-80 disabled:opacity-50"
+                className="press-scale flex min-h-[48px] items-center justify-center gap-1.5 rounded-2xl bg-accent text-[15px] font-semibold text-white disabled:opacity-50"
               >
                 <FileDown size={18} strokeWidth={1.75} />
                 {docxBusy ? 'Hazırlanıyor...' : '.docx İndir'}
               </button>
               <button
                 type="button"
-                disabled={!docxData}
                 onClick={() => setPngPreviewOpen(true)}
-                className="flex items-center justify-center gap-1.5 rounded-2xl bg-card py-3.5 text-[15px] font-semibold text-label active:opacity-75 disabled:opacity-50"
-                style={{ border: '0.5px solid var(--sep)' }}
+                className="press-scale flex min-h-[48px] items-center justify-center gap-1.5 rounded-2xl bg-card text-[15px] font-semibold text-label"
+                style={{ border: '1px solid var(--sep)' }}
               >
                 <ImageIcon size={18} strokeWidth={1.75} />
                 PNG İndir
               </button>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
-                disabled={docxBusy || !docxData}
+                disabled={docxBusy}
                 onClick={() => handleExportDocx(true)}
-                className="flex items-center justify-center gap-1.5 rounded-2xl bg-card py-3 text-[14px] font-semibold text-label active:opacity-75 disabled:opacity-50"
-                style={{ border: '0.5px solid var(--sep)' }}
+                className="press-scale flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-fill text-[13.5px] font-medium text-label disabled:opacity-50"
               >
-                <Share2 size={16} strokeWidth={1.75} />
+                <Share2 size={15} strokeWidth={1.75} />
                 Paylaş (.docx)
               </button>
               <button
                 type="button"
                 onClick={handleCopyText}
-                className="flex items-center justify-center gap-1.5 rounded-2xl bg-card py-3 text-[14px] font-semibold text-label active:opacity-75"
-                style={{ border: '0.5px solid var(--sep)' }}
+                className="press-scale flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-fill text-[13.5px] font-medium text-label"
               >
-                {copied ? <Check size={16} strokeWidth={1.75} /> : <Copy size={16} strokeWidth={1.75} />}
+                {copied ? (
+                  <Check size={15} strokeWidth={1.75} className="text-green" />
+                ) : (
+                  <Copy size={15} strokeWidth={1.75} />
+                )}
                 {copied ? 'Kopyalandı' : 'Metni Kopyala'}
               </button>
             </div>
             {docxStatus && (
               <p
-                className="text-center text-[12px] font-medium"
-                style={{ color: docxStatus.kind === 'ok' ? 'var(--green)' : 'var(--red)' }}
+                className={`text-center text-[12px] font-medium ${
+                  docxStatus.kind === 'ok' ? 'text-green' : 'text-red'
+                }`}
               >
                 {docxStatus.text}
               </p>
             )}
           </div>
-        </section>
-      )}
+        )}
+      </div>
+
+      {/* SAĞ PANEL: Yalnızca Tablet (>= 768px) — Canlı beyaz A4 dilekçe ve indirme */}
+      <div className="hidden md:block md:sticky md:top-6">
+        {docxData ? (
+          <PetitionPreviewView
+            data={docxData}
+            docxBusy={docxBusy}
+            docxStatus={docxStatus}
+            copied={copied}
+            onDownloadDocx={() => handleExportDocx(false)}
+            onShareDocx={() => handleExportDocx(true)}
+            onCopyText={handleCopyText}
+          />
+        ) : (
+          <div className="surface-card px-6 py-16 text-center text-[14px] text-label2">
+            Resmi A4 dilekçe önizlemesi için önce bir toplantı planı oluşturun.
+          </div>
+        )}
+      </div>
 
       {docxData && (
         <PetitionPreviewModal

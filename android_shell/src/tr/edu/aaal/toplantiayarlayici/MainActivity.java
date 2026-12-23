@@ -19,6 +19,8 @@ import android.util.Base64;
 import android.util.Log;
 import android.view.View;
 import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowManager;
 import android.webkit.ConsoleMessage;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -27,6 +29,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import java.io.BufferedOutputStream;
@@ -62,7 +65,12 @@ public class MainActivity extends Activity {
 
     private static LocalAssetServer sServer;
 
+    private static final int COLOR_DARK_BG = Color.parseColor("#09090B");
+    private static final int COLOR_LIGHT_BG = Color.parseColor("#F5F5F7");
+
+    private FrameLayout rootContainer;
     private WebView webView;
+    private Boolean manualDarkMode = null;
     private ValueCallback<Uri[]> filePathCallback;
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -80,9 +88,31 @@ public class MainActivity extends Activity {
             return;
         }
 
+        int bgColor = isDarkMode() ? COLOR_DARK_BG : COLOR_LIGHT_BG;
+        rootContainer = new FrameLayout(this);
+        rootContainer.setBackgroundColor(bgColor);
+        rootContainer.setFitsSystemWindows(true);
+        rootContainer.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override
+            public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
+                v.setPadding(
+                        insets.getSystemWindowInsetLeft(),
+                        insets.getSystemWindowInsetTop(),
+                        insets.getSystemWindowInsetRight(),
+                        insets.getSystemWindowInsetBottom()
+                );
+                return insets.consumeSystemWindowInsets();
+            }
+        });
+
         webView = new WebView(this);
-        webView.setBackgroundColor(isDarkMode() ? Color.BLACK : Color.parseColor("#F2F2F7"));
-        setContentView(webView);
+        webView.setBackgroundColor(bgColor);
+        rootContainer.addView(webView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+        ));
+        setContentView(rootContainer);
+        rootContainer.requestApplyInsets();
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -216,9 +246,6 @@ public class MainActivity extends Activity {
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         applySystemBarTheme();
-        if (webView != null) {
-            webView.setBackgroundColor(isDarkMode() ? Color.BLACK : Color.parseColor("#F2F2F7"));
-        }
     }
 
     @Override
@@ -244,6 +271,9 @@ public class MainActivity extends Activity {
     }
 
     private boolean isDarkMode() {
+        if (manualDarkMode != null) {
+            return manualDarkMode.booleanValue();
+        }
         int mask = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
         return mask == Configuration.UI_MODE_NIGHT_YES;
     }
@@ -252,7 +282,10 @@ public class MainActivity extends Activity {
         Window window = getWindow();
         if (window == null) return;
         boolean dark = isDarkMode();
-        int barColor = dark ? Color.BLACK : Color.parseColor("#F2F2F7");
+        int barColor = dark ? COLOR_DARK_BG : COLOR_LIGHT_BG;
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
+        window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
         window.setStatusBarColor(barColor);
         window.setNavigationBarColor(barColor);
         View decor = window.getDecorView();
@@ -269,6 +302,12 @@ public class MainActivity extends Activity {
             }
         }
         decor.setSystemUiVisibility(flags);
+        if (rootContainer != null) {
+            rootContainer.setBackgroundColor(barColor);
+        }
+        if (webView != null) {
+            webView.setBackgroundColor(barColor);
+        }
     }
 
     private static synchronized void ensureServerRunning(AssetManager assets) throws IOException {
@@ -293,6 +332,17 @@ public class MainActivity extends Activity {
      * JS tarafindan uretilen PNG gorselini yerel olarak Galeriye (Pictures/AAAL Toplanti) kaydeder.
      */
     private final class AndroidBridge {
+        @JavascriptInterface
+        public void setSystemBarTheme(final boolean dark) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    manualDarkMode = Boolean.valueOf(dark);
+                    applySystemBarTheme();
+                }
+            });
+        }
+
         @JavascriptInterface
         public String saveImage(String base64Png, String rawFileName) {
             if (base64Png == null || base64Png.isEmpty()) {

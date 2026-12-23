@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Check, Download, X } from 'lucide-react';
 import {
   savePosterCanvas,
@@ -14,6 +15,10 @@ interface ExportPreviewModalProps {
 }
 
 function detectDefaultTheme(): PosterTheme {
+  if (typeof document !== 'undefined') {
+    const dt = document.documentElement.dataset.theme;
+    if (dt === 'light' || dt === 'dark') return dt;
+  }
   if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: light)').matches) {
     return 'light';
   }
@@ -42,6 +47,8 @@ export function ExportPreviewModal({
 
   useEffect(() => {
     if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
@@ -49,7 +56,10 @@ export function ExportPreviewModal({
       }
     };
     window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey, true);
+    };
   }, [open, onClose]);
 
   const rendered = useMemo(() => {
@@ -83,27 +93,33 @@ export function ExportPreviewModal({
     }
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-6"
+      className="fixed inset-0 z-[60] flex items-end justify-center md:items-center md:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
       <div
         className="backdrop-enter fixed inset-0"
-        style={{ background: 'rgba(0,0,0,0.72)' }}
+        style={{ background: 'var(--sheet-backdrop)' }}
         onClick={onClose}
       />
 
       <div
-        className="relative z-10 flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-[22px] bg-bg"
-        style={{ border: '0.5px solid var(--sep)' }}
+        className="sheet-enter relative z-10 flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-[24px] bg-bg md:rounded-[22px]"
+        style={{ border: '1px solid var(--sep)' }}
       >
+        <div className="flex justify-center pb-1 pt-2.5 md:hidden">
+          <div className="h-[4px] w-9 rounded-full" style={{ background: 'var(--sep-strong)' }} />
+        </div>
+
         {/* Başlık */}
         <div className="hairline-b flex items-center justify-between gap-3 px-4 py-3">
           <div className="min-w-0">
-            <h2 className="truncate text-[16px] font-semibold text-label">{title}</h2>
+            <h2 className="truncate text-[17px] font-semibold tracking-[-0.02em] text-label">
+              {title}
+            </h2>
             {rendered && (
               <p className="tnum text-[11px] text-label2">
                 {rendered.width} × {rendered.height} px · 2x Retina PNG
@@ -113,20 +129,22 @@ export function ExportPreviewModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-fill text-label2 active:opacity-70"
+            className="press-scale -mr-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-label2 hover:bg-hover"
             aria-label="Önizlemeyi kapat"
           >
-            <X size={17} strokeWidth={1.75} />
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-fill">
+              <X size={16} strokeWidth={1.75} />
+            </span>
           </button>
         </div>
 
         {/* Tema seçici */}
-        <div className="px-4 pt-3 pb-2">
+        <div className="px-4 pb-2 pt-3">
           <div className="grid grid-cols-2 rounded-xl bg-fill p-1">
             <button
               type="button"
               onClick={() => setTheme('dark')}
-              className={`rounded-lg py-2 text-[13px] font-semibold transition-colors ${
+              className={`tap-motion min-h-[36px] rounded-lg text-[13px] font-semibold ${
                 theme === 'dark' ? 'bg-card text-label' : 'text-label2'
               }`}
             >
@@ -135,7 +153,7 @@ export function ExportPreviewModal({
             <button
               type="button"
               onClick={() => setTheme('light')}
-              className={`rounded-lg py-2 text-[13px] font-semibold transition-colors ${
+              className={`tap-motion min-h-[36px] rounded-lg text-[13px] font-semibold ${
                 theme === 'light' ? 'bg-card text-label' : 'text-label2'
               }`}
             >
@@ -164,12 +182,15 @@ export function ExportPreviewModal({
         </div>
 
         {/* İndirme butonu */}
-        <div className="hairline-t space-y-1.5 bg-card px-4 py-3">
+        <div
+          className="hairline-t space-y-1.5 bg-card px-4 py-3"
+          style={{ paddingBottom: 'max(14px, env(safe-area-inset-bottom))' }}
+        >
           <button
             type="button"
             disabled={!rendered || saveState.status === 'saving'}
             onClick={handleDownload}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-3 text-[15px] font-semibold text-white active:opacity-80 disabled:opacity-50"
+            className="press-scale flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-accent text-[15px] font-semibold text-white disabled:opacity-50"
           >
             {saveState.status === 'ok' ? (
               <Check size={17} strokeWidth={1.75} />
@@ -183,17 +204,18 @@ export function ExportPreviewModal({
                 : 'PNG Olarak İndir'}
           </button>
           {saveState.status === 'ok' && saveState.note && (
-            <p className="truncate text-center text-[11px] font-medium" style={{ color: 'var(--green)' }}>
+            <p className="truncate text-center text-[11px] font-medium text-green">
               Kaydedildi: {saveState.note}
             </p>
           )}
           {saveState.status === 'err' && saveState.note && (
-            <p className="truncate text-center text-[11px] font-medium" style={{ color: 'var(--red)' }}>
+            <p className="truncate text-center text-[11px] font-medium text-red">
               {saveState.note}
             </p>
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

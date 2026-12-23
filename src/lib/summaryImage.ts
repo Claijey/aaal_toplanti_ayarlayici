@@ -1083,6 +1083,7 @@ declare global {
       saveImage?: (base64Png: string, fileName: string) => string;
       saveFile?: (base64Data: string, fileName: string, mimeType: string) => string;
       saveAndShareFile?: (base64Data: string, fileName: string, mimeType: string) => string;
+      setSystemBarTheme?: (dark: boolean) => void;
     };
   }
 }

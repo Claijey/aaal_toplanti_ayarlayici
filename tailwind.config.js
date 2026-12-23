@@ -5,10 +5,13 @@ export default {
     extend: {
       colors: {
         bg: 'var(--bg)',
+        sidebar: 'var(--sidebar)',
         card: 'var(--card)',
+        hover: 'var(--hover)',
         fill: 'var(--fill)',
         label: 'var(--label)',
         label2: 'var(--label2)',
+        label3: 'var(--label3)',
         sep: 'var(--sep)',
         accent: 'var(--accent)',
         green: 'var(--green)',
@@ -16,7 +19,14 @@ export default {
         red: 'var(--red)',
       },
       fontFamily: {
-        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', 'Inter', 'sans-serif'],
+        sans: [
+          '-apple-system',
+          'BlinkMacSystemFont',
+          '"SF Pro Display"',
+          '"SF Pro Text"',
+          'Inter',
+          'sans-serif',
+        ],
       },
     },
   },

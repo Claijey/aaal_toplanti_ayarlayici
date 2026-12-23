@@ -2,34 +2,91 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  color-scheme: light dark;
-  --bg: #F2F2F7;
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F5F5F7;
+  --sidebar: #ECECEF;
   --card: #FFFFFF;
-  --fill: #E5E5EA;
-  --label: #000000;
+  --hover: #EFEFF2;
+  --fill: #EFEFF2;
+  --label: #1D1D1F;
   --label2: #6E6E73;
-  --sep: #C6C6C8;
+  --label3: #8E8E93;
+  --sep: rgba(0, 0, 0, 0.07);
+  --sep-strong: rgba(0, 0, 0, 0.12);
+  --card-highlight: none;
   --accent: #007AFF;
+  --accent-soft: rgba(0, 122, 255, 0.11);
   --green: #34C759;
+  --green-soft: rgba(52, 199, 89, 0.12);
   --orange: #FF9500;
+  --orange-soft: rgba(255, 149, 0, 0.12);
   --red: #FF3B30;
-  --bar-bg: rgba(242, 242, 247, 0.86);
+  --red-soft: rgba(255, 59, 48, 0.10);
+  --bar-bg: rgba(245, 245, 247, 0.84);
   --sheet-backdrop: rgba(0, 0, 0, 0.36);
+  --switch-off: rgba(120, 120, 128, 0.24);
+  --guide: rgba(0, 0, 0, 0.07);
+  --hatch: rgba(0, 0, 0, 0.035);
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #000000;
-    --card: #1C1C1E;
-    --fill: #2C2C2E;
-    --label: #FFFFFF;
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #09090B;
+    --sidebar: #101013;
+    --card: #141417;
+    --hover: #1D1D22;
+    --fill: #1D1D22;
+    --label: #F5F5F7;
     --label2: #8E8E93;
-    --sep: #38383A;
+    --label3: #636366;
+    --sep: rgba(255, 255, 255, 0.08);
+    --sep-strong: rgba(255, 255, 255, 0.14);
+    --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
     --accent: #0A84FF;
-    --bar-bg: rgba(28, 28, 30, 0.86);
-    --sheet-backdrop: rgba(0, 0, 0, 0.62);
+    --accent-soft: rgba(10, 132, 255, 0.16);
+    --green: #30D158;
+    --green-soft: rgba(48, 209, 88, 0.14);
+    --orange: #FF9F0A;
+    --orange-soft: rgba(255, 159, 10, 0.14);
+    --red: #FF453A;
+    --red-soft: rgba(255, 69, 58, 0.13);
+    --bar-bg: rgba(9, 9, 11, 0.82);
+    --sheet-backdrop: rgba(0, 0, 0, 0.68);
+    --switch-off: rgba(255, 255, 255, 0.16);
+    --guide: rgba(255, 255, 255, 0.07);
+    --hatch: rgba(255, 255, 255, 0.045);
   }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #09090B;
+  --sidebar: #101013;
+  --card: #141417;
+  --hover: #1D1D22;
+  --fill: #1D1D22;
+  --label: #F5F5F7;
+  --label2: #8E8E93;
+  --label3: #636366;
+  --sep: rgba(255, 255, 255, 0.08);
+  --sep-strong: rgba(255, 255, 255, 0.14);
+  --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --accent: #0A84FF;
+  --accent-soft: rgba(10, 132, 255, 0.16);
+  --green: #30D158;
+  --green-soft: rgba(48, 209, 88, 0.14);
+  --orange: #FF9F0A;
+  --orange-soft: rgba(255, 159, 10, 0.14);
+  --red: #FF453A;
+  --red-soft: rgba(255, 69, 58, 0.13);
+  --bar-bg: rgba(9, 9, 11, 0.82);
+  --sheet-backdrop: rgba(0, 0, 0, 0.68);
+  --switch-off: rgba(255, 255, 255, 0.16);
+  --guide: rgba(255, 255, 255, 0.07);
+  --hatch: rgba(255, 255, 255, 0.045);
 }
 
 * {
@@ -43,7 +100,7 @@ body {
   padding: 0;
   background: var(--bg);
   color: var(--label);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -58,38 +115,82 @@ body {
 }
 
 .hairline-b {
-  border-bottom: 0.5px solid var(--sep);
+  border-bottom: 1px solid var(--sep);
 }
 
 .hairline-t {
-  border-top: 0.5px solid var(--sep);
+  border-top: 1px solid var(--sep);
+}
+
+.hairline-r {
+  border-right: 1px solid var(--sep);
+}
+
+.hairline-l {
+  border-left: 1px solid var(--sep);
 }
 
 .hairline-all {
-  border: 0.5px solid var(--sep);
+  border: 1px solid var(--sep);
 }
 
+.surface-card,
 .inset-card {
+  background: var(--card);
+  border: 1px solid var(--sep);
+  box-shadow: var(--card-highlight);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.surface-flat {
   background: var(--card);
   border-radius: 16px;
   overflow: hidden;
 }
 
+.sidebar-surface {
+  background: var(--sidebar);
+  border-right: 1px solid var(--sep);
+}
+
+.tap-motion {
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.press-scale {
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.press-scale:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
 .tab-bar-blur {
   background: var(--bar-bg);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  border-top: 0.5px solid var(--sep);
+  backdrop-filter: saturate(180%) blur(22px);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  border-top: 1px solid var(--sep);
+  min-height: 60px;
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
 }
 
 .nav-bar-blur {
   background: var(--bar-bg);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 0.5px solid var(--sep);
+  backdrop-filter: saturate(180%) blur(22px);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
 }
 
-/* iOS Inset Grouped row separator that leaves leading margin */
+/* iOS Settings row divider leaving leading inset */
 .group-divider > * + * {
   position: relative;
 }
@@ -99,8 +200,27 @@ body {
   top: 0;
   left: 16px;
   right: 0;
-  height: 0.5px;
+  height: 1px;
   background: var(--sep);
+}
+
+.matrix-protected {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 4px,
+    var(--hatch) 4px,
+    var(--hatch) 8px
+  );
+}
+
+/* Subtle horizontal scrollbar hiding for chip strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 @keyframes sheet-up {
@@ -113,7 +233,7 @@ body {
 }
 
 .sheet-enter {
-  animation: sheet-up 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: sheet-up 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes fade-in {
@@ -126,5 +246,5 @@ body {
 }
 
 .backdrop-enter {
-  animation: fade-in 0.18s ease-out;
+  animation: fade-in 0.16s ease-out;
 }
